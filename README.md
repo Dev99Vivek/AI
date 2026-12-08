@@ -47,6 +47,12 @@ An earlier version of this public repository contained a Gemini API key in clien
 - The UI handles provider/network failures without leaving the loading state active.
 - Voice recognition is checked for browser support before use.
 
+## Remaining production work
+
+- Add durable rate limiting and abuse controls to the public API route.
+- Add automated tests for the serverless handler and chat UI.
+- Confirm the configured model is enabled for the Gemini project and monitor quota usage.
+
 ## Verify before release
 
 ```bash
