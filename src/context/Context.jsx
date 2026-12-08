@@ -19,26 +19,25 @@ const ContextProvider = (props) => {
     // Add user's message to the chat
     setMessages((prevMessages) => [...prevMessages, { type: "user", text: input }]);
 
-    let response;
-    response = await runChat(input);
-
-    // Format response and add bot's reply to the chat
-    let responseArray = response.split("**");
-    let newResponse = "";
-    for (let i = 0; i < responseArray.length; i++) {
-      if (i === 0 || i % 2 !== 1) {
-        newResponse += responseArray[i];
-      } else {
-        newResponse += "<b>" + responseArray[i] + "</b>";
-      }
+    try {
+      const response = await runChat(input);
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        { type: "bot", text: response },
+      ]);
+    } catch (error) {
+      console.error("Chat request failed:", error);
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        {
+          type: "bot",
+          text: "The assistant is temporarily unavailable. Please try again.",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+      setInput("");
     }
-    let newResponseWithLineBreak = newResponse.split("*").join("</br>");
-
-    // Add bot's reply to the chat
-    setMessages((prevMessages) => [...prevMessages, { type: "bot", text: newResponseWithLineBreak }]);
-
-    setLoading(false);
-    setInput("");
   };
 
   const contextValue = {
