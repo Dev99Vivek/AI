@@ -5,30 +5,39 @@ export const Context = createContext();
 
 const ContextProvider = (props) => {
   const [input, setInput] = useState("");
-  const [recentPrompt, setRecentPrompt] = useState(""); // storing the recent prompts data
-  const [prevPrompts, setPrevPrompts] = useState([]); // storing the history of prompts data
-  const [showResult, setShowResult] = useState(false); // displaying the result
-  const [loading, setLoading] = useState(false); // for loading
-  const [messages, setMessages] = useState([]); // for chat messages
+  const [recentPrompt, setRecentPrompt] = useState("");
+  const [prevPrompts, setPrevPrompts] = useState([]);
+  const [showResult, setShowResult] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState([]);
 
-  const onSent = async () => {
-    if (input.trim() === "") return;
+  const newChat = () => {
+    setInput("");
+    setRecentPrompt("");
+    setMessages([]);
+    setShowResult(false);
+  };
+
+  const onSent = async (promptText = input) => {
+    const prompt = typeof promptText === "string" ? promptText.trim() : "";
+    if (!prompt || loading) return;
 
     setLoading(true);
-
-    // Add user's message to the chat
-    setMessages((prevMessages) => [...prevMessages, { type: "user", text: input }]);
+    setInput("");
+    setRecentPrompt(prompt);
+    setPrevPrompts((previous) =>
+      [prompt, ...previous.filter((item) => item !== prompt)].slice(0, 20)
+    );
+    setShowResult(true);
+    setMessages((previous) => [...previous, { type: "user", text: prompt }]);
 
     try {
-      const response = await runChat(input);
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        { type: "bot", text: response },
-      ]);
+      const response = await runChat(prompt);
+      setMessages((previous) => [...previous, { type: "bot", text: response }]);
     } catch (error) {
       console.error("Chat request failed:", error);
-      setMessages((prevMessages) => [
-        ...prevMessages,
+      setMessages((previous) => [
+        ...previous,
         {
           type: "bot",
           text: "The assistant is temporarily unavailable. Please try again.",
@@ -36,7 +45,6 @@ const ContextProvider = (props) => {
       ]);
     } finally {
       setLoading(false);
-      setInput("");
     }
   };
 
@@ -51,8 +59,8 @@ const ContextProvider = (props) => {
     loading,
     messages,
     onSent,
+    newChat,
   };
-  
 
   return (
     <Context.Provider value={contextValue}>{props.children}</Context.Provider>
