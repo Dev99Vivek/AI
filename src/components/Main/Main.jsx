@@ -8,9 +8,13 @@ const Main = () => {
   const { input, setInput, onSent, messages, loading } = useContext(Context);
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = new SpeechRecognition();
+  const recognition = SpeechRecognition ? new SpeechRecognition() : null;
 
   const startListening = () => {
+    if (!recognition) {
+      window.alert("Voice input is not supported in this browser.");
+      return;
+    }
     recognition.start();
   };
 
@@ -47,7 +51,7 @@ const Main = () => {
                 alt={message.type}
                 className="chat-icon"
               />
-              <div className="chat-text" dangerouslySetInnerHTML={{ __html: message.text }}></div>
+              <div className="chat-text">{message.text}</div>
             </div>
           ))}
           {loading && <div className="loading-spinner"></div>}
