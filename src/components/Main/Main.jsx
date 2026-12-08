@@ -21,8 +21,7 @@ const Main = () => {
   if (recognition) {
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
-      setInput(transcript);
-      onSent();
+      onSent(transcript);
     };
   }
 
